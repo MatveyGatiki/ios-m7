@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <unistd.h>
+#include <mach/boolean.h>
 
 typedef uintptr_t vm_offset_t;
 typedef uintptr_t vm_size_t;

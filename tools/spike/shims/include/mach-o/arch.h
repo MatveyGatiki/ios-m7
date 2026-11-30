@@ -1,8 +1,8 @@
 /* mach-o/arch.h — compatibility header for XNU host tools on Linux.
  *
- * Not part of xnu's EXTERNAL_HEADERS; it belongs to the macOS SDK. kextsymboltool
- * only needs the NXArchInfo struct, NX_LittleEndian, NXGetLocalArchInfo() and a
- * CPU-type lookup, so those are supplied here.
+ * macOS SDK header. Darwin's NXArchInfo has FIVE fields (the last is a
+ * description string, not two integer masks); kextsymboltool's own table is
+ * initialised with five values, which is how this layout was confirmed.
  */
 #ifndef _XNU_LINUX_COMPAT_MACH_O_ARCH_H
 #define _XNU_LINUX_COMPAT_MACH_O_ARCH_H
@@ -10,46 +10,29 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <mach/machine.h>
-
-enum {
-	NX_UnknownByteOrder = 0,
-	NX_LittleEndian = 1,
-	NX_BigEndian = 2
-};
+#include <architecture/byte_order.h>
 
 struct NXArchInfo {
 	const char *name;
 	cpu_type_t cputype;
 	cpu_subtype_t cpusubtype;
-	uint32_t byteorder;
-	uint32_t cpusubtype_mask;
-	uint32_t capability;
+	enum NXByteOrder byteorder;
+	const char *description;
 };
 typedef struct NXArchInfo NXArchInfo;
 
-#ifndef CPU_TYPE_ARM
-#define CPU_TYPE_ARM 12
-#endif
-#ifndef CPU_TYPE_ARM64
-#define CPU_TYPE_ARM64 0x0100000c
-#endif
-#ifndef CPU_TYPE_X86_64
-#define CPU_TYPE_X86_64 0x01000007
-#endif
-
 static const NXArchInfo _xnu_compat_archs[] = {
-	{ "x86_64", CPU_TYPE_X86_64, 3, NX_LittleEndian, 0, 0 },
-	{ "armv7", CPU_TYPE_ARM, 9, NX_LittleEndian, 0, 0 },
-	{ "armv7s", CPU_TYPE_ARM, 11, NX_LittleEndian, 0, 0 },
-	{ "armv7k", CPU_TYPE_ARM, 12, NX_LittleEndian, 0, 0 },
-	{ "arm64", CPU_TYPE_ARM64, 0, NX_LittleEndian, 0, 0 },
+	{ "x86_64", CPU_TYPE_X86_64, CPU_SUBTYPE_X86_64_ALL, NX_LittleEndian, NULL },
+	{ "armv7", CPU_TYPE_ARM, CPU_SUBTYPE_ARM_V7, NX_LittleEndian, NULL },
+	{ "armv7s", CPU_TYPE_ARM, CPU_SUBTYPE_ARM_V7S, NX_LittleEndian, NULL },
+	{ "armv7k", CPU_TYPE_ARM, CPU_SUBTYPE_ARM_V7K, NX_LittleEndian, NULL },
+	{ "arm64", CPU_TYPE_ARM64, CPU_SUBTYPE_ARM64_ALL, NX_LittleEndian, NULL },
 };
 
 static inline const NXArchInfo *
 NXGetLocalArchInfo(void)
 {
-	/* The host here is x86_64 Linux; only kextsymboltool's own bookkeeping
-	 * looks at this. Target arch comes from the command line. */
+	/* Host is x86_64 Linux; target architecture comes from the command line. */
 	return &_xnu_compat_archs[0];
 }
 

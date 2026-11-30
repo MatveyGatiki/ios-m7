@@ -78,14 +78,14 @@ static inline void swap_uuid_command(struct uuid_command *uc)
 
 static inline void swap_nlist(struct nlist *nl)
 {
-	nl->n_strx = OSSwapInt32(nl->n_strx);
+	nl->n_un.n_strx = OSSwapInt32(nl->n_un.n_strx);
 	nl->n_desc = OSSwapInt16(nl->n_desc);
 	nl->n_value = OSSwapInt32(nl->n_value);
 }
 
 static inline void swap_nlist_64(struct nlist_64 *nl)
 {
-	nl->n_strx = OSSwapInt32(nl->n_strx);
+	nl->n_un.n_strx = OSSwapInt32(nl->n_un.n_strx);
 	nl->n_desc = OSSwapInt16(nl->n_desc);
 	nl->n_value = OSSwapInt64(nl->n_value);
 }
