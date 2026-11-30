@@ -1,0 +1,5 @@
+#!/bin/sh
+# sh shim: XNU's build scripts are written for bash but are invoked as `sh`.
+# On Ubuntu /bin/sh is dash, which dies with: Syntax error: "(" unexpected
+# (make_posix_availability.sh uses bash-only constructs). Exec bash instead.
+exec /bin/bash "$@"
