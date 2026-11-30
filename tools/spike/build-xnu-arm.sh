@@ -39,6 +39,8 @@ PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      XCRUN="$SHIMS/xcrun" \
      MEMORY_SIZE="$MEM_BYTES" SYSCTL_HW_PHYSICALCPU="$CPU_COUNT" \
      CC=clang CXX=clang++ LD=ld \
+     HOST_CC=clang HOST_CXX=clang++ HOST_LD=ld \
+     HOST_FLEX=flex HOST_BISON=bison HOST_GM4=m4 \
      >"$LOG" 2>&1
 rc=$?
 

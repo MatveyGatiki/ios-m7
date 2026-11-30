@@ -1,16 +1,36 @@
 #!/bin/sh
-# Minimal xcrun for building XNU on a non-Darwin host.
-# XNU's makefiles call: xcrun [-verbose] -sdk <sdk> -show-sdk-path
-# and occasionally xcrun <tool> <args>.
+# xcrun shim for building XNU on a non-Darwin host.
+#
+# XNU's makefiles use xcrun in three ways:
+#   xcrun [-verbose] -sdk <sdk> -show-sdk-path   -> must print a path (we print "/")
+#   xcrun [-verbose] -find <tool>                -> must print the tool's path
+#   xcrun [-verbose] <tool> <args...>            -> run the tool
+#
+# Getting -find wrong leaves HOST_FLEX/HOST_BISON empty, which then fails deep
+# inside SETUP/config with "env: use -[v]S to pass options in shebang lines".
+
+if [ "$1" = "-verbose" ] || [ "$1" = "--verbose" ]; then shift; fi
+
+case "$1" in
+  -find|--find)
+    shift
+    command -v "$1" || exit 1
+    exit 0
+    ;;
+esac
+
 for a in "$@"; do
   case "$a" in
-    -show-sdk-path)
-      # No macOS SDK here; "/" makes the include search fall back to the host.
+    *show-sdk-path*)
       echo "/"
       exit 0
       ;;
   esac
 done
-# Strip the leading -verbose if present, then run the tool directly.
-if [ "$1" = "-verbose" ]; then shift; fi
+
+case "$1" in
+  -sdk|--sdk) shift 2 ;;
+  -toolchain|--toolchain) shift 2 ;;
+esac
+
 exec "$@"
