@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
+#include <mach/boolean.h>
 
 /* Mach address types, needed by SETUP tools via mach-o/loader.h. Host is 64-bit. */
 typedef uintptr_t vm_offset_t;

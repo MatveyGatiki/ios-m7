@@ -27,6 +27,13 @@
 #ifndef __APPLE__
 #include <stdint.h>
 
+/* BSD's getprogname(); glibc keeps the same value in __progname. */
+extern const char *__progname;
+static inline const char *getprogname(void)
+{
+	return __progname;
+}
+
 static inline int setenv_or_die(const char *n, const char *v, int o)
 {
 	return setenv(n, v, o);
