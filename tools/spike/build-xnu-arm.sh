@@ -36,6 +36,11 @@ if [ ! -d "$WORKDIR/xnu/.git" ]; then
 fi
 cd "$WORKDIR/xnu" || exit 1
 
+# XNU's makefiles carry no header dependencies, so a changed shim would silently
+# reuse a stale object (this cost a round trip: the linker kept reporting
+# uuid_generate after the header supplied it). SETUP is small — rebuild it each run.
+rm -rf BUILD/obj/SETUP
+
 # XNU's host tools include <libc.h> and <mach/mach_init.h> (macOS-only), plus
 # <mach-o/*.h>. Most of mach-o ships in EXTERNAL_HEADERS; arch.h does not, so the
 # tree's headers are copied next to our shim into one include dir.
