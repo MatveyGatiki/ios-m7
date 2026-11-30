@@ -37,11 +37,13 @@ fi
 cd "$WORKDIR/xnu" || exit 1
 
 # XNU's host tools include <libc.h> and <mach/mach_init.h> (macOS-only), plus
-# <mach-o/*.h> which ships in the tree under EXTERNAL_HEADERS. CPATH puts the
-# shims first and exposes only mach-o/ from the tree (not Apple's sys/, which
-# would shadow Linux's).
-mkdir -p "$SHIMS/include"
-ln -sfn "$WORKDIR/xnu/EXTERNAL_HEADERS/mach-o" "$SHIMS/include/mach-o"
+# <mach-o/*.h>. Most of mach-o ships in EXTERNAL_HEADERS; arch.h does not, so the
+# tree's headers are copied next to our shim into one include dir.
+mkdir -p "$SHIMS/include/mach-o"
+if [ -L "$SHIMS/include/mach-o" ]; then rm -f "$SHIMS/include/mach-o"; mkdir -p "$SHIMS/include/mach-o"; fi
+for h in "$WORKDIR"/xnu/EXTERNAL_HEADERS/mach-o/*.h; do
+  [ -e "$h" ] && cp -f "$h" "$SHIMS/include/mach-o/" 2>/dev/null
+done
 export CPATH="$SHIMS/include${CPATH:+:$CPATH}"
 
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
