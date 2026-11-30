@@ -62,11 +62,13 @@ export CPATH="$SHIMS/include:$WORKDIR/xnu${CPATH:+:$CPATH}"
 # #!/bin/sh shebang and ignore PATH. Ubuntu's sh is dash, which rejects the bash
 # syntax they use ("Syntax error: ( unexpected"). Rewrite the shebang of the
 # tree's shell scripts to bash — a change to the build, not to kernel sources.
-if [ ! -f .spike_shebangs ]; then
-  for f in $(grep -rl '^#!/bin/sh' --include='*.sh' bsd osfmk libkern iokit pexpert SETUP 2>/dev/null); do
-    sed -i '1s|^#!/bin/sh|#!/bin/bash|' "$f"
+# The shebangs are not always '#!/bin/sh': make_posix_availability.sh starts with
+# '#! /bin/sh -' (space after #! and a trailing dash), which a strict pattern misses.
+if [ ! -f .spike_shebangs2 ]; then
+  for f in $(grep -rlE '^#! */bin/sh' --include='*.sh' bsd osfmk libkern iokit pexpert SETUP 2>/dev/null); do
+    sed -i '1s|^#! */bin/sh.*|#!/bin/bash|' "$f"
   done
-  : > .spike_shebangs
+  : > .spike_shebangs2
 fi
 
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
