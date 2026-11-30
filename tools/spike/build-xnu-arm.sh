@@ -36,8 +36,12 @@ if [ ! -d "$WORKDIR/xnu/.git" ]; then
 fi
 cd "$WORKDIR/xnu" || exit 1
 
-# XNU's host tools include <libc.h>, a macOS-only umbrella header. CPATH puts
-# our compatibility header on the search path without patching Apple's sources.
+# XNU's host tools include <libc.h> and <mach/mach_init.h> (macOS-only), plus
+# <mach-o/*.h> which ships in the tree under EXTERNAL_HEADERS. CPATH puts the
+# shims first and exposes only mach-o/ from the tree (not Apple's sys/, which
+# would shadow Linux's).
+mkdir -p "$SHIMS/include"
+ln -sfn "$WORKDIR/xnu/EXTERNAL_HEADERS/mach-o" "$SHIMS/include/mach-o"
 export CPATH="$SHIMS/include${CPATH:+:$CPATH}"
 
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \

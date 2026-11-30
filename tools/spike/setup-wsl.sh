@@ -14,7 +14,7 @@ df -h "$HOME" | tail -1
 
 echo "== packages =="
 sudo apt-get update -qq
-sudo apt-get install -y -qq clang lld llvm make python3 bison flex m4 perl git file ca-certificates
+sudo apt-get install -y -qq clang lld llvm make python3 bison flex m4 perl git file ca-certificates uuid-dev
 
 echo "== versions =="
 clang --version | head -1
