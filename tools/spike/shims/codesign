@@ -1,0 +1,5 @@
+#!/bin/sh
+# codesign shim: XNU's SETUP/config links a host tool and then "codesigns" it.
+# There is no code signing on Linux and nothing here needs it, so succeed silently.
+# SETUP/config/Makefile:23 calls: env CODESIGN_ALLOCATE=... codesign -s - <file>
+exit 0

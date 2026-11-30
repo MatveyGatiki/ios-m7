@@ -10,6 +10,7 @@
 # Output: PASS/FAIL per gate, plus ./spike-build.log next to wherever you run it.
 
 set -u
+ORIG_PWD=$(pwd)
 WORKDIR="${1:-$PWD/xnu-spike}"
 HERE=$(cd "$(dirname "$0")" && pwd)
 SHIMS="$HERE/shims"
@@ -44,8 +45,9 @@ PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      >"$LOG" 2>&1
 rc=$?
 
-# Always leave the log where the caller ran the script (the repo folder).
-cp "$LOG" ./spike-build.log 2>/dev/null || true
+# Always leave the log where the caller ran the script (the repo folder),
+# not inside the xnu tree we just cd'd into.
+cp "$LOG" "$ORIG_PWD/spike-build.log" 2>/dev/null || true
 
 if [ $rc -ne 0 ]; then
   echo "FAIL: gate 1 (exit $rc)"
