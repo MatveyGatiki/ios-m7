@@ -14,6 +14,12 @@ spike.log
 *.spike.log
 spike-build.log
 xnu-spike/
+
+# headers copied from the xnu tree at build time (Apple APSL, never vendored;
+# arch.h is ours and stays tracked)
+tools/spike/shims/include/mach-o/*.h
+!tools/spike/shims/include/mach-o/arch.h
+tools/spike/shims/include/architecture/
 *.o
 *.a
 *.elf
