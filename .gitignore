@@ -12,6 +12,8 @@ TRACKER_QUEUE.md
 target/
 spike.log
 *.spike.log
+spike-build.log
+xnu-spike/
 *.o
 *.a
 *.elf
