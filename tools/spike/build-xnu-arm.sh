@@ -57,6 +57,18 @@ done
 # them, which is why the host-tool build has no -I for it.
 export CPATH="$SHIMS/include:$WORKDIR/xnu${CPATH:+:$CPATH}"
 
+# XNU's build scripts are executed directly (bsd/sys/Makefile:270 runs
+# $(SRCROOT)/bsd/sys/make_posix_availability.sh "$@"), so they obey their own
+# #!/bin/sh shebang and ignore PATH. Ubuntu's sh is dash, which rejects the bash
+# syntax they use ("Syntax error: ( unexpected"). Rewrite the shebang of the
+# tree's shell scripts to bash — a change to the build, not to kernel sources.
+if [ ! -f .spike_shebangs ]; then
+  for f in $(grep -rl '^#!/bin/sh' --include='*.sh' bsd osfmk libkern iokit pexpert SETUP 2>/dev/null); do
+    sed -i '1s|^#!/bin/sh|#!/bin/bash|' "$f"
+  done
+  : > .spike_shebangs
+fi
+
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      SHELL=/bin/bash \
      XCRUN="$SHIMS/xcrun" \
