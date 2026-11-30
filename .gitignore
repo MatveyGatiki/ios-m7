@@ -19,6 +19,7 @@ xnu-spike/
 # arch.h is ours and stays tracked)
 tools/spike/shims/include/mach-o/*.h
 !tools/spike/shims/include/mach-o/arch.h
+!tools/spike/shims/include/mach-o/swap.h
 tools/spike/shims/include/architecture/
 *.o
 *.a
