@@ -2,7 +2,7 @@
 
 Native XNU running Apple's iOS 6.1.3 userland on the **HTC One (2013, `m7`, APQ8064T, Adreno 320)**, with no Android underneath.
 
-**Status: Phase 0 — base recovery. Nothing here runs on a phone yet, and no base repository has been found.**
+**Status: Phase 0 closed — no base exists.** The one public 32-bit iOS 6 port (Galaxy S III mini) is unreleased: its thread was closed as a placeholder with no download and no kernel source, and its author says a different SoC means starting over. Nothing here runs on a phone. See [docs/phase-0-findings.md](docs/phase-0-findings.md).
 
 ## Why this is not absurd
 

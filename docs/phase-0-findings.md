@@ -56,17 +56,39 @@ What this does *not* solve: an XNU build needs a Unix host with clang/LLVM and a
 
 What the XDA thread *says* (from search-index snippets only, not from the page): native iOS 6.1.3, no emulator, and a working list covering display regulator voltages, touchscreen, SD card, charger, battery limits and thermal cutoffs — i.e. the port author wrote the board power and display bring-up. That is the shape of the work this project would repeat for msm8960.
 
-**Only remaining route to the base:** a human opens the thread in a browser and pulls the attached repo/patches. I cannot do that from here.
+**Only remaining route was a human opening the thread. Done — and it closes the question.**
+
+## 3a. The thread, read (saved page, 2026-11-30)
+
+The closed thread `[CLOSED][PORT] iOS 6.1.3 for Samsung Galaxy S III Mini (GT-I8190)` was saved by the maintainer and parsed. Everything below is what the author wrote:
+
+| Question | His answer |
+|---|---|
+| Released? | **No.** *"It's a hobby project… it is not released."* The thread was closed by a moderator *"as placeholder i.e. a thread in the development section without a download link"*, with the instruction: *"reopen… when ready to provide a download link AND a link to your kernel source."* The X account link was removed by the moderator. |
+| Boot chain | *"SBL -> U-Boot -> shim -> XNU kernel -> launchd -> SpringBoard"*, booting **from the SD card**, dual-boot with Android and TWRP |
+| Kernel | XNU built for **armv7**, Darwin 17, *"newer than the one iOS 6 shipped with, so there's a compatibility layer"* plus stand-ins for keystore, code signing and sandbox |
+| Userland | iOS 6.1.3 (10B329) **from the iPhone 4S** |
+| Drivers | *"Every piece of hardware needs a driver (IOKit kext) written from scratch: display controller, touchscreen, buttons, SD card, DMA, power management chip, fuel gauge, charger."* |
+| Why unreleased | Power/charging safety: *"One wrong value means a dead display, a dead touch controller or a damaged battery… a fire risk"* |
+| Works | lock screen, Setup Assistant, home screen, Settings/Notes/Calculator, display (640×960 scaled to 480×800), touch, buttons, SD with DMA, battery %, Apple logo |
+| Broken | GPU (CPU-rendered), audio, Wi-Fi/BT, modem, GPS, camera, sensors, USB, sleep, internal storage |
+| **Other phones** | *"**If it's not a U8500 Samsung, no.** This port depends on years of mainline Linux work on this specific SoC. **A phone with a different SoC would mean starting over.**"* |
+
+## 3b. What that means for m7
+
+The base does not exist to port from: there is no repository, no download, no kernel source, and the author's own position is that a different SoC means starting over. The S III mini work is a **blueprint**, not a base — and m7 is a different SoC (msm8960 vs U8500) with no mainline Linux support to stand on.
+
+So Phase 0 concludes: **no base**. What remains is a from-scratch armv7 XNU bring-up for msm8960 — the work the author describes as depending on years of SoC-specific mainline work, on a platform that has none.
 
 ## 4. What Phase 0 concludes
 
-- The ISA, GPU and RAM objections to iOS 6 on m7 are answered by the hardware and by two existing 32-bit ports.
-- No base is recoverable by automated means from this machine; the S III mini thread must be read by hand.
-- No build is possible on this machine; a Linux toolchain is a prerequisite for Phase 1 and everything after.
-- Neither blocker is a reason to claim the port works. Nothing is proven on hardware.
+- The ISA, GPU and RAM objections to iOS 6 on m7 are answered by the hardware and by a working 32-bit precedent.
+- **The precedent is unreleased and unrecoverable**: closed placeholder thread, no download, no source, and its author says a different SoC means starting over.
+- No build is possible on this machine for XNU (no Unix host); ARM payloads are buildable (see section 2).
+- **Stop condition from `plan.md` is met.** The port is a from-scratch armv7 bring-up on a SoC with no mainline support, not a port.
 
-## 5. Next actions (in order)
+## 5. Next actions (only if the project continues anyway)
 
-1. **Human**: open the two XDA threads, save any repo links / patch attachments / build instructions into `docs/`.
-2. **Host**: install WSL2 Ubuntu + `clang lld llvm make` (or point the project at a Linux box), then verify `osfmk/arm` builds.
-3. **Then** Phase 1: `boot` partition backup, minimal ARMv7 payload on the panel.
+1. Decide explicitly: from-scratch msm8960 bring-up (months to years, no base) or stop. The documents stand either way.
+2. If continuing: a Linux host with clang, then `osfmk/arm` building for armv7, before any driver work.
+3. Phase 1's boot tooling (`tools/m7boot`) is usable regardless.

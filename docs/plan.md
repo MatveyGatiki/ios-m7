@@ -11,6 +11,8 @@ Current phase: **0 — base recovery** (see [phase-0-findings.md](phase-0-findin
 
 Stop condition: if no base is recoverable and the armv7 XNU does not build, the project is a multi-month research effort with no starting point and should be re-scoped before any phone work.
 
+> **STOP CONDITION MET (2026-11-30).** The S III mini port is unreleased: its thread was closed as a placeholder with no download and no kernel source, and its author states that a different SoC means starting over. There is no base. Continuing means a from-scratch msm8960 armv7 bring-up. See [phase-0-findings.md](phase-0-findings.md) §3a–3b.
+
 ## Phase 1 — prove the boot path on hardware
 
 - Back up the current `boot` partition (`adb shell dd if=/dev/block/... of=/sdcard/boot.img`) and keep the stock/LineageOS image.
