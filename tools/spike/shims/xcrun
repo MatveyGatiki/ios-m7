@@ -1,0 +1,16 @@
+#!/bin/sh
+# Minimal xcrun for building XNU on a non-Darwin host.
+# XNU's makefiles call: xcrun [-verbose] -sdk <sdk> -show-sdk-path
+# and occasionally xcrun <tool> <args>.
+for a in "$@"; do
+  case "$a" in
+    -show-sdk-path)
+      # No macOS SDK here; "/" makes the include search fall back to the host.
+      echo "/"
+      exit 0
+      ;;
+  esac
+done
+# Strip the leading -verbose if present, then run the tool directly.
+if [ "$1" = "-verbose" ]; then shift; fi
+exec "$@"

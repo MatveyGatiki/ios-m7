@@ -1,0 +1,12 @@
+#!/bin/sh
+# sw_vers shim: XNU's makedefs read the host OS version to pick build defaults.
+case "$1" in
+  -productVersion) echo "10.15.6" ;;
+  -buildVersion)   echo "19G2021" ;;
+  -productName)    echo "Mac OS X" ;;
+  *)
+    echo "ProductName:	Mac OS X"
+    echo "ProductVersion:	10.15.6"
+    echo "BuildVersion:	19G2021"
+    ;;
+esac

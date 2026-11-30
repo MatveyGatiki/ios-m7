@@ -1,48 +1,63 @@
 #!/bin/sh
-# Build xnu-6153.11.26 for 32-bit ARM (architecture gate of the QEMU spike).
+# Build xnu-6153.11.26 for 32-bit ARM on a non-Darwin host (Gate 1 + Gate 2).
 #
-# Requirements (Linux or macOS):
-#   clang, clang++, make, python3, bison, flex, perl, git, llvm-objdump
-#   Debian/Ubuntu: sudo apt install clang lld make python3 bison flex perl git llvm
+# XNU's makefiles assume a macOS toolchain: they call /usr/bin/xcrun, sw_vers and
+# /usr/sbin/sysctl. tools/spike/shims/ supplies stand-ins, and the two memory/CPU
+# variables are passed on the command line because they are read from absolute
+# sysctl paths that a Linux sysctl answers with an error.
 #
 # Usage:  ./build-xnu-arm.sh [workdir]
-# Result: prints PASS/FAIL per gate and leaves logs in $WORKDIR/logs/
+# Output: PASS/FAIL per gate, plus ./spike-build.log next to wherever you run it.
 
 set -u
 WORKDIR="${1:-$PWD/xnu-spike}"
+HERE=$(cd "$(dirname "$0")" && pwd)
+SHIMS="$HERE/shims"
 TAG="${XNU_TAG:-xnu-6153.11.26}"
 REPO="${XNU_REPO:-https://github.com/apple-oss-distributions/xnu.git}"
 mkdir -p "$WORKDIR/logs"
+
+# Scripts may have been checked out with CRLF; shims must be LF and executable.
+for f in "$SHIMS"/*; do sed -i 's/\r$//' "$f" 2>/dev/null; chmod +x "$f" 2>/dev/null; done
+
+MEM_BYTES=$(awk '/^MemTotal:/ {print $2 * 1024}' /proc/meminfo 2>/dev/null || echo 4294967296)
+CPU_COUNT=$(nproc 2>/dev/null || echo 4)
 LOG="$WORKDIR/logs/build-$(date +%Y%m%d-%H%M%S).log"
 
-echo "== gate 1: build $TAG with ARCH_CONFIGS=ARM =="
+echo "== host =="
+echo "mem=$MEM_BYTES cpu=$CPU_COUNT"
+clang --version | head -1
+echo "shims: $SHIMS"
+
+echo "== gate 1: configure + compile with ARCH_CONFIGS=ARM =="
 if [ ! -d "$WORKDIR/xnu/.git" ]; then
-  git clone --depth 1 --branch "$TAG" "$REPO" "$WORKDIR/xnu" || {
-    echo "FAIL: clone"; exit 1; }
+  git clone --depth 1 --branch "$TAG" "$REPO" "$WORKDIR/xnu" || { echo "FAIL: clone"; exit 1; }
 fi
 cd "$WORKDIR/xnu" || exit 1
 
-# Apple's makefiles expect cctools; point the toolchain at LLVM and see how far it gets.
-make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
+PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
+     XCRUN="$SHIMS/xcrun" \
+     MEMORY_SIZE="$MEM_BYTES" SYSCTL_HW_PHYSICALCPU="$CPU_COUNT" \
      CC=clang CXX=clang++ LD=ld \
-     KERNEL_USE_SDK=0 \
      >"$LOG" 2>&1
 rc=$?
+
+# Always leave the log where the caller ran the script (the repo folder).
+cp "$LOG" ./spike-build.log 2>/dev/null || true
+
 if [ $rc -ne 0 ]; then
-  echo "FAIL: gate 1 (exit $rc). First errors:"
-  grep -iE "error|no rule|not found" "$LOG" | head -20
-  echo "log: $LOG"
+  echo "FAIL: gate 1 (exit $rc)"
+  echo "--- first errors ---"
+  grep -nE "error:|fatal error|Error [0-9]|No such file|not found|invalid second argument" "$LOG" | head -25
+  echo "--- last lines ---"
+  tail -12 "$LOG"
   exit 1
 fi
-echo "PASS: gate 1 (log: $LOG)"
+echo "PASS: gate 1"
 
-echo "== gate 2: find the kernel image and check its architecture =="
-KERN=$(find "$WORKDIR/xnu" -name "kernel.development*" -o -name "mach_kernel*" | head -1)
-if [ -z "$KERN" ]; then echo "FAIL: gate 2 (no kernel image produced)"; exit 1; fi
+echo "== gate 2: image architecture =="
+KERN=$(find . -name "kernel.development*" -o -name "mach_kernel*" 2>/dev/null | head -1)
+if [ -z "$KERN" ]; then echo "FAIL: gate 2 (no kernel image)"; exit 1; fi
 echo "image: $KERN"
 llvm-objdump -f "$KERN" 2>/dev/null | head -5 || file "$KERN"
-echo "PASS: gate 2 (inspect the arch line: armv7/ARM, 32-bit)"
-
-echo "== gate 3: boot it in QEMU (needs a platform stub; expected to fail at first) =="
-echo "When a stub exists: qemu-system-arm -M virt -cpu cortex-a15 -kernel <image> -nographic"
-echo "Until then this gate is UNTESTED, not passed."
+echo "PASS: gate 2 (check the arch line above: 32-bit ARM expected)"
