@@ -56,11 +56,35 @@ sudo apt install clang lld make python3 bison flex perl git llvm
 
 It reports PASS/FAIL per gate with the log line that decided it.
 
-## What "success" and "failure" mean
+## Result (2026-11-30, WSL2 Ubuntu, clang 21.1.8)
 
-- **Success at Gate 1+2**: the armv7 build path is real, and Phase 2 (m7 platform glue) becomes a question of effort.
-- **Success at Gate 3**: an armv7 XNU runs on emulated non-Apple hardware — the single most load-bearing unknown of the whole project.
-- **Failure**: no public 32-bit ARM XNU builds or boots. Then the only known instance is the unreleased S III mini work, and m7 is out of reach.
+**Gate 1: not passed. Gate 2: not reached. No kernel object was ever compiled.**
+
+What did work, after ~18 iterations, all of it Apple's *build plumbing* rather than kernel code:
+
+| Stage | Outcome |
+|---|---|
+| Configure (`DEVELOPMENT^ARM^T8002`) | works — Apple's build system accepts `ARCH_CONFIGS=ARM` |
+| `SETUP/config`, `kextsymboltool`, `setsegname`, `installfile`, `replacecontents` | all build, against ~12 shim headers |
+| Entering `BUILD/obj/bsd` | fails before the first `CC`: `/bin/bash: -d: invalid option` |
+
+The blockers, in order of how much they matter:
+
+1. **Apple's host tools assume the macOS SDK.** `libc.h`, `mach/mach_init.h`, `mach-o/arch.h`, `libkern/OSByteOrder.h`, `copyfile.h`, `getprogname`, `setmode`/`getmode` — none ship with XNU. Twelve shims covered them; they were small, and none was a dead end.
+2. **Build scripts assume bash and macOS paths**, fixed with a shebang rewrite and `SHELL=/bin/bash`.
+3. **Unlocalised: a `sh -d` invocation inside the recursive build** (`bsd` stage) that dash tolerated and bash rejects. Its origin is not in `bsd/Makefile`, `MakeInc.dir/rule/top` or `Makefile.template`, and finding it needs interactive debugging on the host, not another blind round trip.
+
+## What that means
+
+The honest reading: **a public armv7 XNU is not buildable on Linux by shimming headers.** The SDK gap is real but survivable; the build-system gap (3) is where it stops, and it is exactly the kind of local, iterative work that wants a shell in front of you.
+
+It is also not evidence that armv7 XNU *cannot* build — only that doing it needs someone sitting at the machine, with the ability to run `make -n`, bisect the recursion, and read the generated makefile. That is a different project from "run a script and paste the log".
+
+## Recommendation
+
+- Do not continue this spike over a log-and-paste loop. The remaining work is interactive.
+- If armv7 XNU matters later: a macOS host (or a real macOS CI runner) removes blocker 1 entirely and probably 2, leaving only the `-d` question.
+- The `m7boot` tool and everything in `docs/` stand on their own regardless.
 
 ## Rules
 
