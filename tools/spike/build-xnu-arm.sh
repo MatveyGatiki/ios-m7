@@ -59,6 +59,7 @@ export CPATH="$SHIMS/include:$WORKDIR/xnu${CPATH:+:$CPATH}"
 
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      XCRUN="$SHIMS/xcrun" \
+     HOST_CODESIGN="$SHIMS/codesign" HOST_CODESIGN_ALLOCATE="$SHIMS/codesign" \
      MEMORY_SIZE="$MEM_BYTES" SYSCTL_HW_PHYSICALCPU="$CPU_COUNT" \
      CC=clang CXX=clang++ LD=ld \
      HOST_CC=clang HOST_CXX=clang++ HOST_LD=ld \
