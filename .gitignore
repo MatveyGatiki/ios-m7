@@ -10,6 +10,8 @@ TRACKER_QUEUE.md
 /out/
 /logs/
 target/
+spike.log
+*.spike.log
 *.o
 *.a
 *.elf
