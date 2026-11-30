@@ -9,6 +9,7 @@ TRACKER_QUEUE.md
 /build/
 /out/
 /logs/
+target/
 *.o
 *.a
 *.elf
