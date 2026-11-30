@@ -27,7 +27,18 @@ This is the armv7k (watchOS) path, so 32-bit ARM is not dead code — but it is 
 
 Outbound HTTPS is also blocked for native tooling: `curl` fails with schannel `SEC_E_NO_CREDENTIALS` and .NET HTTP aborts. Only Node's TLS stack and the harness fetch tool reach the network. That means "just download LLVM and build" is not a one-liner here.
 
-**Decision needed:** Phase 1+ requires a Linux host (WSL2 Ubuntu with clang/LLVM, or a separate Linux box). Nothing else in the plan is blocked as hard.
+**Resolved the same day — partly.** `ziglang.org` is unreachable from here (reset after 70 s) and Zig publishes no Windows binaries on GitHub, so the portable-compiler route went to **xPack GNU Arm Embedded GCC 15.2.1** from GitHub (335 MB, resumable download):
+
+```
+.tools/arm/xpack-arm-none-eabi-gcc-15.2.1-1.1/bin/arm-none-eabi-gcc.exe
+```
+
+Probe (`-mcpu=cortex-a9 -marm -mfloat-abi=soft -O2 -ffreestanding -nostdlib -c`):
+
+- `file format elf32-littlearm`, **`e_machine = 40` (EM_ARM)**, `e_flags = 0x05000000` (EABI5), ARM (A32) encodings, `movt`/`mul` as expected.
+- So **ARMv7 payloads for Phase 1 can be built on this machine today**.
+
+What this does *not* solve: an XNU build needs a Unix host with clang/LLVM and a full userland (no `make`, no shell, no libc here). **Phase 2 still requires WSL2 Ubuntu or a Linux box.** Phase 1 does not.
 
 ## 3. Base recovery: not found, attempts listed
 
