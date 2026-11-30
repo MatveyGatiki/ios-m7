@@ -23,21 +23,8 @@
 #include <time.h>
 #include <limits.h>
 
-/* Apple's libc.h declares these; POSIX headers above cover the rest. */
-#ifndef __APPLE__
-#include <stdint.h>
-
-/* BSD's getprogname(); glibc keeps the same value in __progname. */
-extern const char *__progname;
-static inline const char *getprogname(void)
-{
-	return __progname;
-}
-
-static inline int setenv_or_die(const char *n, const char *v, int o)
-{
-	return setenv(n, v, o);
-}
-#endif
+/* Apple's libc.h is an umbrella over the POSIX headers above. BSD-only entry
+ * points (getprogname, setmode/getmode, fcopyfile) live in bsd_compat.h, which
+ * is force-included into every host tool. */
 
 #endif /* _XNU_LINUX_COMPAT_LIBC_H */
