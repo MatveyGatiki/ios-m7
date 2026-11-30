@@ -1,0 +1,12 @@
+[package]
+name = "m7boot"
+version = "0.1.0"
+edition = "2021"
+description = "Pack, inspect and unpack HTC One (m7) Android boot images (boot v0), without Android tooling"
+license = "MIT"
+
+[[bin]]
+name = "m7boot"
+path = "src/main.rs"
+
+[dependencies]
