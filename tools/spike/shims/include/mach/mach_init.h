@@ -11,9 +11,8 @@
 #include <stddef.h>
 #include <unistd.h>
 #include <mach/boolean.h>
+#include <mach/machine.h>
 
-typedef uintptr_t vm_offset_t;
-typedef uintptr_t vm_size_t;
 typedef unsigned int mach_port_t;
 typedef int kern_return_t;
 

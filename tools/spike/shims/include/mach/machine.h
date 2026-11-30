@@ -3,6 +3,12 @@
 #define _XNU_LINUX_COMPAT_MACH_MACHINE_H
 
 #include <stdint.h>
+#include <stddef.h>
+
+/* Mach address types, needed by SETUP tools via mach-o/loader.h. Host is 64-bit. */
+typedef uintptr_t vm_offset_t;
+typedef uintptr_t vm_size_t;
+typedef unsigned int natural_t;
 
 typedef int cpu_type_t;
 typedef int cpu_subtype_t;
