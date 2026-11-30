@@ -36,6 +36,10 @@ if [ ! -d "$WORKDIR/xnu/.git" ]; then
 fi
 cd "$WORKDIR/xnu" || exit 1
 
+# XNU's host tools include <libc.h>, a macOS-only umbrella header. CPATH puts
+# our compatibility header on the search path without patching Apple's sources.
+export CPATH="$SHIMS/include${CPATH:+:$CPATH}"
+
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      XCRUN="$SHIMS/xcrun" \
      MEMORY_SIZE="$MEM_BYTES" SYSCTL_HW_PHYSICALCPU="$CPU_COUNT" \
