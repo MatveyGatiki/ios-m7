@@ -1,0 +1,41 @@
+name: xnu armv7 spike (macOS)
+
+# Runs the Gate 1/2 experiment on a real macOS host, where the SDK Apple's
+# makefiles expect is present. Manual trigger only: this is a research probe,
+# not CI for the port.
+on:
+  workflow_dispatch:
+    inputs:
+      xnu_tag:
+        description: "XNU tag to build"
+        required: false
+        default: "xnu-6153.11.26"
+
+jobs:
+  build-arm:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcode-select -p
+          clang --version
+          sw_vers
+
+      - name: Build xnu for 32-bit ARM
+        env:
+          XNU_TAG: ${{ inputs.xnu_tag }}
+        run: |
+          chmod +x tools/spike/build-xnu-macos.sh
+          sh tools/spike/build-xnu-macos.sh "$RUNNER_TEMP/xnu-spike" || true
+          echo "---- tail ----"
+          tail -40 spike-build-macos.log
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xnu-arm-build-log
+          path: spike-build-macos.log
+          if-no-files-found: warn

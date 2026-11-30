@@ -83,7 +83,7 @@ It is also not evidence that armv7 XNU *cannot* build — only that doing it nee
 ## Recommendation
 
 - Do not continue this spike over a log-and-paste loop. The remaining work is interactive.
-- If armv7 XNU matters later: a macOS host (or a real macOS CI runner) removes blocker 1 entirely and probably 2, leaving only the `-d` question.
+- **macOS is the better host** and is now prepared: `tools/spike/build-xnu-macos.sh` (Xcode CLT + `make ARCH_CONFIGS=ARM`, PASS/FAIL per gate) and `.github/workflows/spike-macos.yml`, a manual `workflow_dispatch` job on `macos-14` that runs it and uploads the log as an artifact. On macOS the SDK gap disappears, so the run answers the kernel question instead of the toolchain question.
 - The `m7boot` tool and everything in `docs/` stand on their own regardless.
 
 ## Rules
