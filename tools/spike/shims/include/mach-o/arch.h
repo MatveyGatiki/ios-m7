@@ -9,9 +9,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-
-typedef int cpu_type_t;
-typedef int cpu_subtype_t;
+#include <mach/machine.h>
 
 enum {
 	NX_UnknownByteOrder = 0,

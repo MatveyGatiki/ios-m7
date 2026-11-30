@@ -39,10 +39,13 @@ cd "$WORKDIR/xnu" || exit 1
 # XNU's host tools include <libc.h> and <mach/mach_init.h> (macOS-only), plus
 # <mach-o/*.h>. Most of mach-o ships in EXTERNAL_HEADERS; arch.h does not, so the
 # tree's headers are copied next to our shim into one include dir.
-mkdir -p "$SHIMS/include/mach-o"
+mkdir -p "$SHIMS/include/mach-o" "$SHIMS/include/architecture"
 if [ -L "$SHIMS/include/mach-o" ]; then rm -f "$SHIMS/include/mach-o"; mkdir -p "$SHIMS/include/mach-o"; fi
 for h in "$WORKDIR"/xnu/EXTERNAL_HEADERS/mach-o/*.h; do
   [ -e "$h" ] && cp -f "$h" "$SHIMS/include/mach-o/" 2>/dev/null
+done
+for h in "$WORKDIR"/xnu/EXTERNAL_HEADERS/architecture/*.h; do
+  [ -e "$h" ] && cp -f "$h" "$SHIMS/include/architecture/" 2>/dev/null
 done
 export CPATH="$SHIMS/include${CPATH:+:$CPATH}"
 
