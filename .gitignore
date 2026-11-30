@@ -1,0 +1,30 @@
+# secrets and tracker
+.env
+.env.*
+cli.mjs
+TRACKER_QUEUE.md
+.iosonand-verify
+
+# build output
+/build/
+/out/
+/logs/
+*.o
+*.a
+*.elf
+*.img
+*.bin
+*.dmg
+
+# vendor firmware, pulled from the phone, never committed
+/fw-*/
+/firmware/
+
+# local tooling
+/tools/bin/
+__pycache__/
+*.pyc
+
+# editor
+.vscode/
+.idea/
