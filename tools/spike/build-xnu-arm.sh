@@ -47,7 +47,10 @@ done
 for h in "$WORKDIR"/xnu/EXTERNAL_HEADERS/architecture/*.h; do
   [ -e "$h" ] && cp -f "$h" "$SHIMS/include/architecture/" 2>/dev/null
 done
-export CPATH="$SHIMS/include${CPATH:+:$CPATH}"
+# Shims first (they stand in for macOS SDK headers), then the tree root so that
+# in-tree headers like <libkern/OSByteOrder.h> resolve — on macOS the SDK provides
+# them, which is why the host-tool build has no -I for it.
+export CPATH="$SHIMS/include:$WORKDIR/xnu${CPATH:+:$CPATH}"
 
 PATH="$SHIMS:$PATH" make ARCH_CONFIGS=ARM KERNEL_CONFIGS=DEVELOPMENT \
      XCRUN="$SHIMS/xcrun" \
